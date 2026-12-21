@@ -36,6 +36,8 @@ Downstream Tasks: The fused embeddings are used for both supervised classificati
 ## Data Sources
 ### Primary Development: Validated using TCGA (The Cancer Genome Atlas) pan-cancer datasets.
 
+### Primary Development: Integrating TCGA Image Data with Deep learning pathology foundation model (CLAM in Mahmood lab @ Harvard).
+
 ### Ongoing Research: Integration and analysis of JHS (Jackson Heart Study) data from the TOPMed program are currently in progress.
 
 ## Getting Started
@@ -50,7 +52,7 @@ Scikit-learn
 
 ### Installation
 Bash
-git clone https://github.com/[Your-Username]/OmicsTransformerFusion.git
+git clone https://github.com/shouguog/OmicsTransformerFusion.git
 cd OmicsTransformerFusion
 pip install -r requirements.txt
 ## License
