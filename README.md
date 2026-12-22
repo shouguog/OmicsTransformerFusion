@@ -53,7 +53,9 @@ Scikit-learn
 ### Installation
 Bash
 git clone https://github.com/shouguog/OmicsTransformerFusion.git
+
 cd OmicsTransformerFusion
+
 pip install -r requirements.txt
 ## License
 This project is licensed under the MIT License - see the LICENSE file for details.
