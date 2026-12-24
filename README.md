@@ -34,7 +34,7 @@ Downstream Tasks: The fused embeddings are used for both supervised classificati
 ### Primary Development: Validated using TCGA (The Cancer Genome Atlas) pan-cancer datasets.
 <img src="structure.jpg" width="800" alt="description">
 
-### Further Development: Integrating TCGA Image Data with Deep learning pathology foundation model (CLAM in Mahmood lab @ Harvard). Introducing True-Class Probability (TCP) to dynamically weight different omics modalities (code @ GNNBasedWithImage)
+### Further Development: Integrating TCGA Image Data with Deep learning pathology foundation model (CLAM in Mahmood lab @ Harvard). Introducing True-Class Probability (TCP) to dynamically weight different omics modalities (code @ <a href="https://github.com/shouguog/OmicsTransformerFusion/tree/main/GNNBasedWithImage">GNNBasedWithImage </a>)
 <img src="mosgat-encoder-diagram-4modal-v3.jpg" width="800" alt="description">
 
 ### Ongoing Research: Integration and analysis of JHS (Jackson Heart Study) data from the TOPMed program are currently in progress.
