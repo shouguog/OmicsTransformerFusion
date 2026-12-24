@@ -1,8 +1,5 @@
 ## OmicsTransformerFusion
 OmicsTransformerFusion is a deep learning framework designed for multi-omics data integration and cancer subtype identification. By leveraging modality-specific Transformer encoders and advanced fusion techniques, the model captures both intra-modality features and inter-modality correlations across large-scale genomic datasets.
-
-<img src="structure.jpg" width="1200" alt="description">
-
 ## Core Features
 Multi-Modal Integration: Supports four distinct omics layers:
 
@@ -33,10 +30,12 @@ Fusion Layer: A gated fusion network merges the representations while filtering 
 
 Downstream Tasks: The fused embeddings are used for both supervised classification (cancer type prediction) and unsupervised clustering (subtype identification).
 
-## Data Sources
+## Main Developments
 ### Primary Development: Validated using TCGA (The Cancer Genome Atlas) pan-cancer datasets.
+<img src="structure.jpg" width="800" alt="description">
 
-### Primary Development: Integrating TCGA Image Data with Deep learning pathology foundation model (CLAM in Mahmood lab @ Harvard).
+### Further Development: Integrating TCGA Image Data with Deep learning pathology foundation model (CLAM in Mahmood lab @ Harvard). Introducing True-Class Probability (TCP) to dynamically weight different omics modalities.
+<img src="mosgat-encoder-diagram-4modal-v3.jpg" width="800" alt="description">
 
 ### Ongoing Research: Integration and analysis of JHS (Jackson Heart Study) data from the TOPMed program are currently in progress.
 
