@@ -52,31 +52,31 @@ library(matrixStats)
 meth_raw <- assay(meth_se)
 
 # ==============================================================================
-# 策略 1：严格去除“全样本缺失”或“高比例缺失”的探针（基因清洗标准）
+# Strategy 1: Strictly remove probes with "all-sample missingness" or "high missing rates" (gene cleaning standard)
 # ==============================================================================
-# 计算每个探针（每行）在所有样本中的 NA 比例
+# Calculate the NA proportion of each probe (each row) across all samples
 probe_na_ratio <- rowMeans(is.na(meth_raw))
 
-# 过滤标准：丢弃在超过 10% 的样本中都是 NA 的探针（可根据需要调整为 20%）
-# 这能直接剔除掉测序质量极差的探针
+# Filtering criterion: Discard probes that are NA in more than 10% of samples (can be adjusted to 20% if needed)
+# This directly removes probes with extremely poor sequencing quality
 keep_probes <- which(probe_na_ratio <= 0.10)
 meth_filtered <- meth_raw[keep_probes, , drop = FALSE]
 
-cat(sprintf("策略 1 完成：移除了高缺失率探针，剩余探针数: %d\n", nrow(meth_filtered)))
+cat(sprintf("Strategy 1 completed: Removed high missing-rate probes, remaining probes: %d\n", nrow(meth_filtered)))
 
 # ==============================================================================
-# 策略 2：对少量的零星 NA 值进行“中位数/均值填充” (Imputation)
+# Strategy 2: Perform "median/mean imputation" for a small number of sporadic NA values
 # ==============================================================================
-# 如果过滤后仍有少量样本在某些位点缺失，通常使用该探针在其他样本中的中位数填充
-# 这是深度学习多组学任务最主流、效率最高的处理方式
-cat("正在对剩余的零星 NA 值进行探针中位数填充...\n")
+# If a few samples still have missing values at certain loci after filtering, they are typically imputed using the probe's median across other samples
+# This is the most mainstream and efficient approach for deep learning multi-omics tasks
+cat("Imputing remaining sporadic NA values with probe medians...\n")
 
 for (i in 1:nrow(meth_filtered)) {
   if (any(is.na(meth_filtered[i, ]))) {
-    # 计算当前探针非 NA 样本的中位数
+    # Calculate the median of non-NA samples for the current probe
     row_median <- median(meth_filtered[i, ], na.rm = TRUE)
     
-    # 如果整行都是 NA (理论上策略1已排除)，则填0；否则填中位数
+    # If the entire row is NA (theoretically already excluded by Strategy 1), fill with 0; otherwise, fill with the median
     if (is.na(row_median)) {
       meth_filtered[i, is.na(meth_filtered[i, ])] <- 0
     } else {
@@ -85,34 +85,34 @@ for (i in 1:nrow(meth_filtered)) {
   }
 }
 
-# 终极安全检查：确保矩阵里一个 NA 都没有了
+# Final safety check: Ensure there are zero NAs left in the matrix
 assert_no_na <- sum(is.na(meth_filtered)) == 0
-cat(sprintf("策略 2 完成：NA 剩余总数 = %d (状态: %s)\n", 
-            sum(is.na(meth_filtered)), if(assert_no_na) "✅ 干净" else "❌ 仍有残留"))
+cat(sprintf("Strategy 2 completed: Total remaining NAs = %d (Status: %s)\n", 
+            sum(is.na(meth_filtered)), if(assert_no_na) "✅ Clean" else "❌ Residual NAs remain"))
 
 
-# 方式 A（最标准）：使用 mcols() 提取特征元数据
+# Method A (Most standard): Use mcols() to extract feature metadata
 gene_mapping <- mcols(meth_se)$gene
-# 方式 B（简写）：直接对 rowRanges 作用 $ 符号
+# Method B (Shorthand): Apply the $ operator directly to rowRanges
 gene_mapping <- rowRanges(meth_se)$gene
 
 library(tidyverse)
-# 1. 提取干净的无 NA 探针表达矩阵 (Samples x Probes)
-# (假设你已经完成了前面步骤中的 NA 过滤与填充)
+# 1. Extract the clean, NA-free probe expression matrix (Samples x Probes)
+# (Assuming you have already completed the NA filtering and imputation in the previous steps)
 meth_clean_mat <- meth_filtered 
-# 2. 直接从 meth_se 对象中提取探针 ID 到 基因名的映射表
+# 2. Extract the probe ID to gene name mapping table directly from the meth_se object
 probe_to_gene_gdc <- data.frame(
   Probe = rownames(meth_se),
-  Gene = mcols(meth_se)$gene  # 或者 $gene，根据你的验证结果改写
+  Gene = mcols(meth_se)$gene  # Or $gene, modify according to your verification results
 )
 
-# 3. 过滤掉未匹配到基因的探针，并处理多基因映射
+# 3. Filter out probes not mapped to any gene, and handle multi-gene mappings
 probe_to_gene_gdc <- probe_to_gene_gdc %>%
   filter(!is.na(Gene) & Gene != "") %>%
-  # 如果有些探针映射了多个基因（用分号隔开），只取第一个基因
+  # If a probe maps to multiple genes (separated by semicolons), keep only the first gene
   mutate(Gene = sapply(strsplit(as.character(Gene), ";"), `[`, 1))
 
-# 4. 合并并计算基因级平均 Beta 值
+# 4. Merge and calculate gene-level average Beta values
 meth_df <- as.data.frame(meth_clean_mat)
 meth_df$Probe <- rownames(meth_clean_mat)
 
@@ -122,7 +122,7 @@ gene_level_meth <- meth_df %>%
   group_by(Gene) %>%
   summarise(across(everything(), mean, na.rm = TRUE))
 
-# 转换回矩阵并转置
+# Convert back to a matrix and transpose
 gene_level_matrix <- as.matrix(gene_level_meth[-1])
 rownames(gene_level_matrix) <- gene_level_meth$Gene
 X_meth_final <- gene_level_matrix # Shouguo t(gene_level_matrix)
@@ -150,4 +150,3 @@ write.csv(mirna_data, file=paste0("genomic/",sample, "_mirna_se.csv"), quote = F
 write.csv(X_meth_final, file=paste0("genomic/",sample, "_X_meth_final.csv"), quote = FALSE)
 write.csv(subtypes, file=paste0("genomic/",sample, "_subtypes.csv"), quote = FALSE)
 save(X_meth_final, fpkm, cnvcount, mirna_data, subtypes, file = paste0("genomic/", sample, "_fkpm_mirna_cnv_X_meth_final_subtypes.RData"))
-
